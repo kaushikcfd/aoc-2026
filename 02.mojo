@@ -35,9 +35,7 @@ def part1() raises:
 
     # {{{ Part 2
 
-    var color_to_budget: Dict[String, Int] = {
-        String(k): 0 for k in "roygbv"
-    }
+    var color_to_budget: Dict[String, Int] = {String(k): 0 for k in "roygbv"}
     for color in program.codepoint_slices():
         color_to_budget[String(color)] += 1
 

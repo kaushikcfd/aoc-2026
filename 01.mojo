@@ -15,7 +15,9 @@ def main() raises:
     def compare_by_second(e1: Tuple[Int, Int], e2: Tuple[Int, Int]) -> Bool:
         return e1[1] > e2[1]
 
-    var id_to_num_occurence_sorted = List[Tuple[Int, Int]](capacity=len(id_to_num_occurence))
+    var id_to_num_occurence_sorted = List[Tuple[Int, Int]](
+        capacity=len(id_to_num_occurence)
+    )
     for entry in id_to_num_occurence.items():
         id_to_num_occurence_sorted.append((entry.key, entry.value))
 
