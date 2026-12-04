@@ -36,9 +36,7 @@ def get_min_instruction_length(ref barcode_str: String) -> Int:
     for i in range(1, len_barcode):
         # print("Trying instruction of length", i, "of", len_barcode)
         var instruction = [Codepoint.ord("?") for _ in range(i)]
-        if match_instruction_starting_at(
-            barcode, 0, instruction, 0
-        ):
+        if match_instruction_starting_at(barcode, 0, instruction, 0):
             return i
 
     return len_barcode
