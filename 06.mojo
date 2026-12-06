@@ -123,7 +123,7 @@ def main() raises:
             # this is a corner piece, let's not add it's neighors
             continue
         for neighbor in neighbors[left]:
-            if neighbor not in y0_plane and r[neighbor] <= r[x1y0]:
+            if neighbor not in y0_plane and len(neighbors[neighbor]) < 4:
                 y0_plane.add(neighbor)
                 queue.append(neighbor)
 
@@ -141,7 +141,7 @@ def main() raises:
             # this is a corner piece, let's not add it's neighors
             continue
         for neighbor in neighbors[left]:
-            if neighbor not in x0_plane and r[neighbor] <= r[x0y1]:
+            if neighbor not in x0_plane and len(neighbors[neighbor]) < 4:
                 x0_plane.add(neighbor)
                 queue.append(neighbor)
 
@@ -155,6 +155,9 @@ def main() raises:
         coords_x[node] = 0
     for node in y0_plane:
         coords_y[node] = 0
+
+    assert len(x0_plane) == len(y0_plane)
+    assert len(x0_plane) * len(y0_plane) == len(neighbors)
 
     # {{{ Assign xs.
 
@@ -172,6 +175,7 @@ def main() raises:
             coords_x[node] = next_plane_x
         if not next_plane:
             break
+        assert len(next_plane) == len(current_plane)
         current_plane = next_plane^
         current_plane_x = next_plane_x
 
@@ -193,6 +197,7 @@ def main() raises:
             coords_y[node] = next_plane_y
         if not next_plane:
             break
+        assert len(next_plane) == len(current_plane)
         current_plane = next_plane^
         current_plane_y = next_plane_y
 
