@@ -56,7 +56,7 @@ def parse_a_hint(ref s: String) raises -> Tuple[String, Constraint]:
 
 
 def get_inverse_constraints(
-    ref lhs: String, ref rhs: Constraint
+    lhs: String, rhs: Constraint
 ) -> List[Tuple[String, Constraint]]:
     if rhs.isa[IsAt]():
         return []
@@ -64,12 +64,18 @@ def get_inverse_constraints(
         ref is_from = rhs[IsFrom]
         var inv_is_from = IsFrom(-is_from.x, -is_from.y, lhs.copy())
         var new_lhs = is_from.src.copy()
-        return [Tuple(new_lhs, inv_is_from^)]
+        return [(new_lhs, Constraint(inv_is_from^))]
     assert rhs.isa[IsBetween]()
     ref is_between = rhs[IsBetween]
     return [
-        (is_between.a.copy(), IsBetweenInput(lhs.copy(), is_between.b.copy())),
-        (is_between.b.copy(), IsBetweenInput(lhs.copy(), is_between.a.copy())),
+        (
+            is_between.a.copy(),
+            Constraint(IsBetweenInput(lhs.copy(), is_between.b.copy())),
+        ),
+        (
+            is_between.b.copy(),
+            Constraint(IsBetweenInput(lhs.copy(), is_between.a.copy())),
+        ),
     ]
 
 
@@ -91,15 +97,17 @@ def solve(
             )
             return (new_x, new_y)
         return None
-    if (
-        constraint[IsBetween].a in solution_vector
-        and constraint[IsBetween].b in solution_vector
-    ):
-        var pt_a = solution_vector[constraint[IsBetween].a]
-        var pt_b = solution_vector[constraint[IsBetween].b]
-        return ((pt_a[0] + pt_b[0]) / 2, (pt_a[1] + pt_b[1]) / 2)
-    else:
-        return None
+    if constraint.isa[IsBetween]():
+        ref is_between = constraint[IsBetween]
+        if (
+            is_between.a in solution_vector
+            and is_between.b in solution_vector
+        ):
+            var pt_a = solution_vector[is_between.a]
+            var pt_b = solution_vector[is_between.b]
+            return ((pt_a[0] + pt_b[0]) / 2, (pt_a[1] + pt_b[1]) / 2)
+        else:
+            return None
     assert constraint.isa[IsBetweenInput]()
     ref is_between_input = constraint[IsBetweenInput]
     if (
@@ -141,8 +149,8 @@ def main() raises:
 
     var solutions = Dict[String, Tuple[Int, Int]]()
     var queue = Deque[String]()
-    for ref l_cnstrnt in constraints.values():
-        for ref cnstrnt in l_cnstrnt:
+    for ref entry in constraints.items():
+        for ref cnstrnt in entry.value:
             if cnstrnt.isa[IsAt]():
                 queue.append(entry.key.copy())
 
