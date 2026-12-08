@@ -1,11 +1,10 @@
-def obtain_source_in_seed(at_iter: Int, pos: Int, ref iter_to_length: List[Int])  raises -> Int:
-    if at_iter == 0:
-        return pos
-    var dist_from_end = iter_to_length[at_iter] - 1 - pos
-    if 0 <= dist_from_end < at_iter:
-        return obtain_source_in_seed(at_iter-1, at_iter-1+dist_from_end, iter_to_length)
-
-    return obtain_source_in_seed(at_iter-1, pos, iter_to_length)
+def obtain_source_in_seed(var at_iter: Int, var pos: Int, ref iter_to_length: List[Int])  raises -> Int:
+    while at_iter != 0:
+        var dist_from_end = iter_to_length[at_iter] - 1 - pos
+        if 0 <= dist_from_end < at_iter:
+            pos = at_iter-1+dist_from_end
+        at_iter -= 1
+    return pos
 
 def obtain_passwd(ref seed: String, start: Int, length: Int) raises -> String:
     var start_index = start - 1
@@ -40,3 +39,6 @@ def main() raises:
         passwd_length = Int(lines[2][codepoint=17:])
     var passwd = obtain_passwd(seed, passwd_start, passwd_length)
     print("[Part 1] Password =", passwd)
+
+    passwd = obtain_passwd(seed, 100000000000000+passwd_start, passwd_length)
+    print("[Part 2] Password =", passwd)
