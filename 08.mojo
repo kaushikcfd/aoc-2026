@@ -1,13 +1,30 @@
-def obtain_passwd(seed: String, start: Int, length: Int) -> String:
-    var curr = seed.copy()
-    var N = 1
-    while curr.count_codepoints() < length + start:
-        var rolling_n = String(curr[codepoint = N - 1 : 2 * N - 1])
-        for rev_char in rolling_n.codepoint_slices_reversed():
-            curr += rev_char
-        N += 1
+def obtain_source_in_seed(at_iter: Int, pos: Int, ref iter_to_length: List[Int])  raises -> Int:
+    if at_iter == 0:
+        return pos
+    var dist_from_end = iter_to_length[at_iter] - 1 - pos
+    if 0 <= dist_from_end < at_iter:
+        return obtain_source_in_seed(at_iter-1, at_iter-1+dist_from_end, iter_to_length)
 
-    return String(curr[codepoint = start - 1 : start - 1 + length])
+    return obtain_source_in_seed(at_iter-1, pos, iter_to_length)
+
+def obtain_passwd(ref seed: String, start: Int, length: Int) raises -> String:
+    var start_index = start - 1
+    var needed_iterations = 0
+    var current_length = seed.count_codepoints()
+    var length_at_iteration = List[Int]()
+    length_at_iteration.append(current_length)
+
+    while current_length < start_index + length:
+        needed_iterations += 1
+        current_length += needed_iterations
+        length_at_iteration.append(current_length)
+
+    var passwd = String()
+    for i in range(start_index, start_index+length):
+        var pos_in_seed = obtain_source_in_seed(needed_iterations, i, length_at_iteration)
+        passwd += seed[codepoint=pos_in_seed]
+
+    return passwd
 
 
 def main() raises:
